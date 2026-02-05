@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>لعبة أوامر البايثون</title>
+
+<style>
+    body {
+        font-family: "Cairo", sans-serif;
+        background: linear-gradient(#dff1ff, #f7fbff);
+        text-align: center;
+        padding: 20px;
+    }
+    .container {
+        background: white;
+        padding: 25px;
+        border-radius: 20px;
+        width: 85%;
+        margin: auto;
+        box-shadow: 0 0 20px #c7dfff;
+        animation: fadeIn 1s ease;
+    }
+    @keyframes fadeIn {
+        from {opacity: 0;}
+        to {opacity: 1;}
+    }
+    h1 {
+        color: #2b6cb0;
+        margin-bottom: 10px;
+    }
+    .character {
+        width: 120px;
+        margin-bottom: 10px;
+    }
+    .question {
+        font-size: 22px;
+        margin: 20px 0;
+        font-weight: bold;
+    }
+    .option {
+        background: #e6f0ff;
+        padding: 12px;
+        margin: 10px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: 0.3s;
+        font-size: 18px;
+    }
+    .option:hover {
+        background: #cfe2ff;
+        transform: scale(1.03);
+    }
+    #feedback {
+        font-size: 20px;
+        margin-top: 15px;
+        font-weight: bold;
+    }
+    #nextBtn {
+        display: none;
+        margin-top: 20px;
+        padding: 10px 25px;
+        background: #2b6cb0;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 18px;
+    }
+    #badge {
+        margin-top: 20px;
+        font-size: 24px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <img class="character" src="https://cdn-icons-png.flaticon.com/512/5230/5230715.png">
+
+    <h1>🎮 تحدّي أوامر البايثون</h1>
+    <p>أجيبي على الأسئلة لتحصلي على شارتك الخاصة!</p>
+
+    <div id="game">
+        <div class="question" id="questionText"></div>
+        <div id="options"></div>
+        <div id="feedback"></div>
+        <button id="nextBtn" onclick="nextQuestion()">السؤال التالي</button>
+    </div>
+
+    <div id="badge"></div>
+</div>
+
+<audio id="correctSound">
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_7b4e3f3e4e.mp3?filename=correct-2-46134.mp3">
+</audio>
+
+<script>
+const questions = [
+    {
+        q: "ما الأمر المستخدم لطباعة نص على الشاشة في بايثون؟",
+        options: ["echo()", "print()", "show()", "display()"],
+        answer: 1
+    },
+    {
+        q: "أي من التالي يستخدم لتعريف متغير؟",
+        options: ["var x = 5", "let x = 5", "x = 5", "define x = 5"],
+        answer: 2
+    },
+    {
+        q: "ما الرمز المستخدم للتعليق في بايثون؟",
+        options: ["//", "#", "/* */", "--"],
+        answer: 1
+    },
+    {
+        q: "أي من التالي صحيح لطباعة جملة مع متغير؟",
+        options: ["print('العمر: ' + age)", "print('العمر:', age)", "print(age 'العمر:')", "print(age + 'العمر:')"],
+        answer: 1
+    }
+];
+
+let current = 0;
+let score = 0;
+
+function loadQuestion() {
+    document.getElementById("feedback").innerHTML = "";
+    document.getElementById("nextBtn").style.display = "none";
+
+    const q = questions[current];
+    document.getElementById("questionText").innerHTML = q.q;
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    q.options.forEach((opt, index) => {
+        const btn = document.createElement("div");
+        btn.className = "option";
+        btn.innerHTML = opt;
+        btn.onclick = () => checkAnswer(index);
+        optionsDiv.appendChild(btn);
+    });
+}
+
+function checkAnswer(selected) {
+    const correct = questions[current].answer;
+    const feedback = document.getElementById("feedback");
+    const sound = document.getElementById("correctSound");
+
+    if (selected === correct) {
+        feedback.style.color = "green";
+        feedback.innerHTML = "✨ ممتاز! إجابة صحيحة!";
+        sound.play();
+        score++;
+    } else {
+        feedback.style.color = "red";
+        feedback.innerHTML = "❌ ليست صحيحة، حاولي مرة أخرى";
+    }
+
+    document.getElementById("nextBtn").style.display = "block";
+}
+
+function nextQuestion() {
+    current++;
+    if (current < questions.length) {
+        loadQuestion();
+    } else {
+        showBadge();
+    }
+}
+
+function showBadge() {
+    let badgeText = "";
+    let badgeIcon = "";
+
+    if (score === 4) {
+        badgeText = "🏆 شارة المبرمجة الذهبية!";
+        badgeIcon = "https://cdn-icons-png.flaticon.com/512/2583/2583343.png";
+    } else if (score === 3) {
+        badgeText = "🥈 شارة المبرمجة الفضية!";
+        badgeIcon = "https://cdn-icons-png.flaticon.com/512/2583/2583341.png";
+    } else {
+        badgeText = "🥉 شارة المبرمجة البرونزية!";
+        badgeIcon = "https://cdn-icons-png.flaticon.com/512/2583/2583337.png";
+    }
+
+    document.getElementById("game").innerHTML =
+        `<h2>🎉 أحسنتِ! أنهيتِ اللعبة!</h2>
+         <p>نتيجتك: ${score} من 4</p>
+         <img src="${badgeIcon}" width="150">
+         <h3>${badgeText}</h3>`;
+}
+loadQuestion();
+</script>
+
+</body>
+</html>
